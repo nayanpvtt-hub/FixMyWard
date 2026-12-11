@@ -1,0 +1,71 @@
+/* FixMyWard Custom Styles & Build Plan Standard Rules */
+:root {
+  --primary: #1e3a8a;
+  --primary-hover: #172554;
+  --status-submitted: #dc2626;
+  --status-assigned: #ea580c;
+  --status-progress: #2563eb;
+  --status-resolved: #16a34a;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  min-height: 100vh;
+}
+
+/* Button & Form Control Sizing (Build Plan Section 8: Min height 44px) */
+button, 
+.btn-action {
+  min-height: 44px;
+}
+
+input, select, textarea {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* Status Badges */
+.badge-submitted {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.badge-assigned {
+  background-color: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.badge-in-progress {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.badge-resolved {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* Animations */
+@keyframes slideLeft {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slide-left {
+  animation: slideLeft 0.25s ease-out forwards;
+}
+
+/* Map Containers */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}

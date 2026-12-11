@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Officer Dashboard — FixMyWard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet GIS Map -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <div id="navbar"></div>
+
+  <!-- PIN Screen Gate (Build Plan Section 3.4) -->
+  <div id="pin-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 max-w-sm w-full text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 bg-blue-600 rounded-xl mx-auto flex items-center justify-center text-2xl">🔐</div>
+      <div>
+        <h2 class="text-lg font-bold text-white">Officer Control Room</h2>
+        <p class="text-xs text-slate-400 mt-1">Enter your municipal officer 4-digit PIN (Demo PIN: <strong>1234</strong>)</p>
+      </div>
+      <form id="pin-form" class="space-y-3">
+        <input type="password" id="pin-input" maxlength="4" placeholder="••••" class="w-full text-center tracking-widest text-2xl font-mono p-3 bg-slate-800 border border-slate-700 text-white rounded-xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500" required />
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-sm transition">Access Control Room</button>
+      </form>
+      <p id="pin-err" class="text-xs text-rose-400 font-medium hidden">Invalid PIN. Use demo PIN 1234.</p>
+    </div>
+  </div>
+
+  <!-- Main Officer Workspace -->
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 w-full flex-1 space-y-6">
+    <!-- Top Action Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900" data-i18n="officer">Municipal Officer Command Center</h1>
+        <p class="text-xs text-slate-500">Assign engineers, dispatch work crews, manage SLAs, and verify field photo resolutions.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="seed" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+          <span>🔄</span> Load Sample Data
+        </button>
+        <button id="reset" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition flex items-center gap-1.5 border border-rose-200">
+          <span>🗑️</span> Reset Data
+        </button>
+        <button id="export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+          <span>📥</span> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Summary Cards (Section 3.4) -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">New Grievances</span>
+        <div class="text-2xl font-black text-rose-600 mt-1" id="stat-new">0</div>
+        <span class="text-[10px] text-slate-400">Needs assignment</span>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">In Progress</span>
+        <div class="text-2xl font-black text-blue-600 mt-1" id="stat-progress">0</div>
+        <span class="text-[10px] text-slate-400">Crews dispatched</span>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Overdue SLA</span>
+        <div class="text-2xl font-black text-red-700 mt-1" id="stat-overdue">0</div>
+        <span class="text-[10px] text-red-500 font-semibold">Exceeded resolution limit</span>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Resolved</span>
+        <div class="text-2xl font-black text-emerald-600 mt-1" id="stat-resolved">0</div>
+        <span class="text-[10px] text-emerald-600 font-semibold">Closed with photo proof</span>
+      </div>
+    </div>
+
+    <!-- GIS Map View (Red: Submitted, Orange: Assigned, Blue: In Progress, Green: Resolved) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-800">GIS Operations Map</h2>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Submitted</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Assigned</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> In Progress</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span> Resolved</span>
+        </div>
+      </div>
+      <div id="officer-map" class="h-72 rounded-xl border border-slate-200 z-0"></div>
+    </div>
+
+    <!-- Filters & Search (Section 3.4) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="text" id="filter-search" placeholder="Search ID, title, or keyword..." class="border border-slate-300 rounded-lg p-2 text-xs" />
+        <select id="filter-status" class="border border-slate-300 rounded-lg p-2 text-xs bg-white">
+          <option value="">All Statuses</option>
+          <option value="Submitted">Submitted (New)</option>
+          <option value="Assigned">Assigned</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+        <select id="filter-category" class="border border-slate-300 rounded-lg p-2 text-xs bg-white">
+          <option value="">All Categories</option>
+        </select>
+        <select id="filter-ward" class="border border-slate-300 rounded-lg p-2 text-xs bg-white">
+          <option value="">All Wards</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Complaints Management List (Detail Cards with Action Panels) -->
+    <div id="list" class="space-y-4">
+      <!-- Generated Cards -->
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/officer.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics & Reports — FixMyWard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 4 (Build Plan Section 4 & 14 Step 7) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <div id="navbar"></div>
+
+  <main class="max-w-6xl mx-auto p-4 sm:p-6 w-full flex-1 space-y-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900" data-i18n="analytics">Municipal Grievance Analytics</h1>
+          <p class="text-xs text-slate-500 mt-1">Real-time performance indicators, SLA resolution comparisons, ward distributions, and crew productivity.</p>
+        </div>
+        <button id="csv" class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-2">
+          <span>📥</span> Export Cleaned CSV
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards (Section 3.6 & 7.7) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-slate-500 uppercase">Average Resolution Time</span>
+          <div class="text-2xl font-black text-blue-900 mt-1" id="avg">Loading...</div>
+          <span class="text-[10px] text-slate-400">Target SLA: &lt; 2.5 days (Traditional: ~14.8 days)</span>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-slate-500 uppercase">On-Time SLA Rate</span>
+          <div class="text-2xl font-black text-emerald-600 mt-1" id="on-time-rate">--%</div>
+          <span class="text-[10px] text-slate-400">Resolved within SLA deadline</span>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-slate-500 uppercase">Community Upvotes</span>
+          <div class="text-2xl font-black text-amber-600 mt-1" id="total-upvotes">0</div>
+          <span class="text-[10px] text-slate-400">Prevented duplicate dispatches</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid (Section 3.6: Bar, Doughnut, Line) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Complaints per Ward -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-800">Complaints per Ward</h2>
+        <div class="h-64">
+          <canvas id="wards"></canvas>
+        </div>
+      </div>
+
+      <!-- By Category Breakdown -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-800">Complaints by Category</h2>
+        <div class="h-64 flex items-center justify-center">
+          <canvas id="types"></canvas>
+        </div>
+      </div>
+
+      <!-- Traditional vs FixMyWard Resolution Days Comparison -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-800">Resolution Speed: Traditional vs FixMyWard (Days)</h2>
+        <div class="h-64">
+          <canvas id="benchmark-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Weekly Grievance Trend (Line Chart) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-800">Weekly Reported vs Resolved Trend</h2>
+        <div class="h-64">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crew Productivity Table (Section 3.6) -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-sm font-bold text-slate-800">Field Crew Performance Summary</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 font-bold">
+              <th class="p-3">Work Crew</th>
+              <th class="p-3">Assigned Tasks</th>
+              <th class="p-3">Resolved Tasks</th>
+              <th class="p-3">On-Time Completion Rate</th>
+            </tr>
+          </thead>
+          <tbody id="crew-table-body" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Dynamic Crew Rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/analytics.js"></script>
+</body>
+</html>
